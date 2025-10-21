@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "db:check": "tsx scripts/setup-database.ts check",
+    "db:setup": "tsx scripts/setup-database.ts setup"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.10.2",
@@ -76,6 +78,7 @@
     "prettier": "^3.4.2",
     "prettier-plugin-tailwindcss": "^0.6.11",
     "tailwindcss": "^3.4.1",
+    "tsx": "^4.20.6",
     "typescript": "^5"
   }
 }

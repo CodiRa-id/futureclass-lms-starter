@@ -1,0 +1,39 @@
+# App Flow Document for FutureClass Learning Management System
+
+## Onboarding and Sign-In/Sign-Up
+A brand-new user begins their journey on the FutureClass landing page, where they can learn about the platform and choose to sign up or sign in. When they click the sign-up button, they are presented with options to create an account using email and password or sign in via social providers connected through Clerk. During the email sign-up flow, the user enters their name, email address, and password. Teachers are prompted to select their role as “Teacher” and specify their primary subject area, while students choose the “Student” role. Once the form is submitted, the system sends an email confirmation link. The user clicks this link to verify their address and is then redirected to complete their profile by adding an avatar and any optional metadata. If a user forgets their password, they can click the “Forgot Password” link on the login screen, enter their email, receive a reset link, and choose a new password before returning to the sign-in page. Signed-in users can log out at any time by clicking the logout link in the header, which ends their session and returns them to the landing page.
+
+## Main Dashboard or Home Page
+Immediately after signing in, both Teachers and Students arrive at a unified dashboard layout. At the top, a header displays the application logo, the user’s name, and a logout link. On the left side, a vertical navigation area guides users to key areas: Dashboard, My Classes, Assessments, and Settings. The center of the dashboard shows a welcome message that includes the user’s name and role. Below the welcome, Teachers see a summary of their active classes and pending quiz requests, while Students see upcoming assignments and recent quiz results. Users can click any navigation link or the logo to move between pages and always return to this main dashboard view.
+
+## Detailed Feature Flows and Page Transitions
+
+### Class Creation and Enrollment Flow for Teachers
+When a Teacher selects My Classes from the sidebar, they land on a list of classes they manage. From there, they click a button labeled Create New Class, which opens a form page. They enter the class name, subject, description, and optional start and end dates, then submit the form. The app creates the class record in Supabase, applies RLS policies, and returns the user to the class list where the new class appears. Within the class detail page, the Teacher sees an enrollment code they can share with students.
+
+### Class Joining Flow for Students
+A Student clicks My Classes and sees a button labeled Join Class. This opens a modal where they enter the enrollment code provided by their Teacher. After submitting, the app verifies the code against the class records and, if valid, creates a join record and shows the student’s updated class list. They then click a class in the list to view its details and upcoming assessments.
+
+### Smart Assessment Engine Flow for Teachers
+Within a specific class detail page, the Teacher can navigate to the Assessments tab. There they click Generate Quiz, which opens a simple input form. The Teacher provides a topic or lesson text and clicks Generate. A server action sends the prompt to OpenAI via the utils integration. When the response arrives, the app displays the generated questions in an editable list. The Teacher can revise any question, add or remove items, then save the quiz. Saving writes the questions and answers into the Supabase assessments table and returns the user to the Assessments list page, where the new quiz is visible.
+
+### Quiz Taking Flow for Students
+Students access a class detail page, click the Assessments tab, and select an available quiz. This opens the quiz page with one question per screen or multiple on a single page. The Student selects answers, moves between questions, and submits when finished. A server action calculates the score and stores responses in the database. After submission, the Student sees a results page showing their score and correct answers. They can click Back to Class to return to the class overview.
+
+### Analytics and Progress Tracking Flow for Teachers
+From the Dashboard or within a class detail page, Teachers click Analytics to open the class analytics screen. Here the app fetches real-time progress data using Supabase subscriptions and displays student performance. At-risk students are highlighted in alerts at the top. Teachers can click a student’s name to view their individual performance details and complete quiz histories.
+
+### Subscription and Payment Flow for Teachers
+When Teachers view their Dashboard, they see their subscription status. If they are on the free tier, a banner invites them to Upgrade. Clicking the banner opens a payment page powered by Stripe Checkout. They enter their payment information and confirm. Stripe processes the payment and sends a webhook to the app’s `/api/webhooks/stripe` endpoint. The app updates the user’s subscription record in Supabase and unlocks premium features such as advanced analytics. The user is redirected back to the Dashboard and sees a confirmation message.
+
+### Referral System Flow for Teachers
+Teachers navigate to the Referral page from the Settings area. The page shows a unique link generated from their user ID. They copy and share this link with peers. When a new user follows the link and completes their sign-up, the app records the referral in the database, and the referring Teacher receives credit or bonus features automatically.
+
+## Settings and Account Management
+Users access Settings via the sidebar link. The Settings page is divided into Profile and Billing sections. In Profile, users can update their name, email, avatar, password, and notification preferences. After saving, the page shows a success message and remains in the Settings section. Teachers also see a Billing section where they can view their current subscription plan, update payment methods through Stripe, or cancel their subscription. Links at the top of Settings allow them to navigate back to the Dashboard or any other area of the app.
+
+## Error States and Alternate Paths
+If a user enters invalid credentials at sign-in, the login form displays an inline error message and prompts the user to try again. During sign-up, if the email is already in use or the password does not meet requirements, the form highlights the field with a clear error message. If the user loses network connectivity while on any page, a full-screen banner appears indicating the connection issue, and the app retries automatically or allows the user to manually retry. When unauthorized access is detected—such as a Student attempting to open Teacher-only pages—the app shows an access denied message and redirects the user back to the main dashboard. In payment flows, if the Stripe transaction fails, the user sees the error returned from Stripe and can attempt payment again without losing their form data.
+
+## Conclusion and Overall App Journey
+From the moment a user lands on the FutureClass platform to their everyday usage, the flow is designed to be smooth and clear. Users sign up or log in, choose or confirm their role, and immediately arrive at a dashboard tailored to their needs. Teachers create classes, generate AI-powered quizzes, and track student progress, while Students join classes, take quizzes, and view their own results. Subscription features enable teachers to upgrade seamlessly and unlock advanced analytics. Throughout the app, clear error messages guide the user back on track, and the Settings page provides a simple place to manage personal information and billing. This journey ensures that every user, whether Teacher or Student, can achieve their goals of creating, learning, and assessing with minimal friction.
